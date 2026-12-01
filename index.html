@@ -50,6 +50,9 @@
     montos: [100, 200, 300, 500],   // Apoyos sugeridos en pesos (el primero es el mínimo)
     descarga: "https://github.com/wobyexplica/SATDownload/releases/latest/download/SATDownload-paquete.zip",   // ZIP del programa (Release de GitHub)
     tamanoDescarga: "63 MB",
+    sha256: "87f74046392f19885176e8d0e455df3a6aa6e64fe19c1a3809d2c42b342d9f4b",   // Huella del ZIP (cámbiala con cada versión nueva)
+    virusTotal: "",            // Enlace al análisis del ZIP en VirusTotal. Vacío = no se muestra
+    virusTotalResultado: "",   // Lo que dice VirusTotal, p. ej. "0 de 70 antivirus lo detectan"
     tiempoEntrega: "en menos de 24 horas",   // Cuándo envías la llave
     claveFormulario: "bccdf343-2453-4ab8-a2e3-f76cd730509a",   // Access Key de Web3Forms: te llega un correo con los datos de cada descarga. Vacío = descarga directa sin formulario
   };
@@ -253,6 +256,32 @@ header .boton { padding: 8px 16px; font-size: 14px; }
 .descarga-lista { color: #86efac; font-size: 15px; }
 .descarga-lista a { color: #fff; }
 
+/* Advertencia de Windows */
+.aviso-win { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 28px; align-items: start; }
+@media (max-width: 860px) { .aviso-win { grid-template-columns: 1fr; } }
+.aviso-win ol { margin: 0; padding-left: 22px; display: grid; gap: 14px; }
+.aviso-win li { color: var(--suave); }
+.aviso-win li b { color: var(--tinta); }
+.smartscreen { background: #1f5fa8; color: #fff; border-radius: 10px; padding: 22px 22px 16px; font-family: "Segoe UI", system-ui, sans-serif; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+.smartscreen strong { display: block; font-size: 22px; font-weight: 600; margin-bottom: 10px; }
+.smartscreen p { font-size: 14px; color: #e5eefa; }
+.smartscreen .mas { display: inline-block; margin-top: 8px; text-decoration: underline; font-size: 14px; outline: 3px solid #fcd34d; outline-offset: 3px; border-radius: 2px; }
+.smartscreen dl { margin: 14px 0 0; font-size: 13px; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; color: #e5eefa; }
+.smartscreen dt { color: #b9cde6; }
+.smartscreen dd { margin: 0; }
+.smartscreen .botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.smartscreen .botones span { border: 1px solid #fff; padding: 6px 14px; font-size: 14px; }
+.smartscreen .botones .ejecutar { outline: 3px solid #fcd34d; outline-offset: 2px; }
+.smartscreen + small { display: block; margin-top: 10px; font-size: 13px; color: var(--suave); text-align: center; }
+.confianza { margin-top: 28px; display: grid; gap: 10px; background: var(--verde-claro); border-radius: 14px; padding: 18px 20px; }
+.confianza p { font-size: 15px; color: var(--tinta); }
+.confianza .sello { font-weight: 700; font-size: 17px; }
+.confianza .sello::before { content: "✓ "; color: var(--verde); }
+.confianza a { color: var(--verde); font-weight: 600; }
+.confianza code { font: 500 13px var(--f-dato); overflow-wrap: anywhere; }
+.pasos .ayuda-win { font-size: 14px; }
+.pasos .ayuda-win a { color: #86efac; }
+
 /* Preguntas */
 .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; margin-top: 28px; }
 .lista-simple { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; color: var(--suave); }
@@ -428,7 +457,7 @@ footer .marca { color: var(--tinta); }
         <ol class="pasos">
           <li>
             <h3>Descarga el programa</h3>
-            <p>Descomprímelo y copia la carpeta <b>Programa</b> a <b>C:\SATDownload</b> (el archivo LEEME.txt te explica cada paso).</p>
+            <p>Descomprímelo y copia la carpeta <b>SATDownload</b> completa al disco <b>C:\</b>. Debe quedar así: <b>C:\SATDownload\SatDownload.exe</b>. El archivo LEEME.txt te explica cada paso.</p>
             <form class="form-descarga" id="form-descarga" hidden novalidate>
               <p>Déjame tus datos para mandarte el manual y ayudarte si algo no funciona:</p>
               <label>Nombre<input type="text" name="nombre" autocomplete="name" required maxlength="80"></label>
@@ -439,6 +468,7 @@ footer .marca { color: var(--tinta); }
               <div><button type="submit" class="boton" id="enviar-descarga">Descargar SAT Download</button></div>
             </form>
             <div class="dato-copiable" id="caja-descargar"><a class="boton" id="descargar" href="#" download>Descargar SAT Download</a></div>
+            <p class="ayuda-win">¿Windows te muestra una advertencia al abrirlo? Es normal: <a href="#advertencia">mira cómo abrirlo</a>.</p>
           </li>
           <li>
             <h3>Ábrelo y copia tu código</h3>
@@ -458,6 +488,38 @@ footer .marca { color: var(--tinta); }
         </ol>
       </div>
       <p class="copiado" id="copiado" role="status"></p>
+    </div>
+  </section>
+
+  <section class="seccion blanca" id="advertencia">
+    <div class="ancho">
+      <span class="etiqueta">Al abrirlo</span>
+      <h2>¿Windows te muestra una advertencia?</h2>
+      <p class="intro">Es normal. Windows avisa con cualquier programa nuevo que todavía no conoce o que no tiene un certificado comercial (cuestan miles de pesos al año). No significa que tenga virus. Así lo abres:</p>
+      <div class="aviso-win">
+        <ol>
+          <li><b>Desbloquea el ZIP antes de descomprimirlo.</b> Clic derecho sobre <b>SATDownload-paquete.zip</b> → <b>Propiedades</b> → marca <b>Desbloquear</b> (abajo, en la pestaña General) → <b>Aceptar</b>. Con esto Windows deja de tratar los archivos como “descargados de internet”.</li>
+          <li><b>Descomprímelo</b> y copia la carpeta <b>SATDownload</b> completa al disco <b>C:\</b>. Revisa que quede <b>C:\SATDownload\SatDownload.exe</b>.</li>
+          <li><b>Abre SatDownload.exe.</b> Si aparece la pantalla azul <b>“Windows protegió su PC”</b>, da clic en <b>Más información</b>.</li>
+          <li>Aparece el botón <b>Ejecutar de todas formas</b>. Dale clic y listo: solo te lo pregunta la primera vez.</li>
+        </ol>
+        <div>
+          <div class="smartscreen" aria-hidden="true">
+            <strong>Windows protegió su PC</strong>
+            <p>Microsoft Defender SmartScreen impidió el inicio de una aplicación no reconocida. Ejecutar esta aplicación podría poner en riesgo su PC.</p>
+            <span class="mas">Más información</span>
+            <dl><dt>Aplicación:</dt><dd>SatDownload.exe</dd><dt>Editor:</dt><dd>Editor desconocido</dd></dl>
+            <div class="botones"><span class="ejecutar">Ejecutar de todas formas</span><span>No ejecutar</span></div>
+          </div>
+          <small>Así se ve el aviso. Lo marcado en amarillo es donde das clic.</small>
+        </div>
+      </div>
+      <div class="confianza">
+        <p class="sello" id="vt-sello" hidden></p>
+        <p>¿Quieres revisarlo tú? <span id="vt-enlace"></span>Esta es la huella SHA-256 del archivo que descargas; si coincide, es exactamente el que publiqué:</p>
+        <p><code id="sha256"></code></p>
+        <p style="font-size:14px;color:var(--suave)">Para comprobarla, en PowerShell: <code>Get-FileHash .\SATDownload-paquete.zip</code></p>
+      </div>
     </div>
   </section>
 
@@ -675,6 +737,17 @@ footer .marca { color: var(--tinta); }
   } else {
     descargar.removeAttribute('download');
     descargar.addEventListener('click', function (e) { e.preventDefault(); aviso.textContent = 'La descarga estará disponible muy pronto.'; });
+  }
+
+  // ── Confianza: VirusTotal y SHA-256 ──
+  if (c.sha256) document.getElementById('sha256').textContent = c.sha256;
+  if (c.virusTotal) {
+    var sello = document.getElementById('vt-sello');
+    sello.textContent = 'Revisado en VirusTotal' + (c.virusTotalResultado ? ': ' + c.virusTotalResultado : '');
+    sello.hidden = false;
+    var vt = document.createElement('a'); vt.href = c.virusTotal; vt.target = '_blank'; vt.rel = 'noopener';
+    vt.textContent = 'Ve el análisis completo en VirusTotal ↗';
+    var cont = document.getElementById('vt-enlace'); cont.appendChild(vt); cont.appendChild(document.createTextNode('. '));
   }
 
   // ── Formulario antes de descargar (los datos te llegan por correo vía Web3Forms) ──
