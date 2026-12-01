@@ -50,7 +50,8 @@
     montos: [100, 200, 300, 500],   // Apoyos sugeridos en pesos (el primero es el mínimo)
     descarga: "https://github.com/wobyexplica/SATDownload/releases/latest/download/SATDownload-paquete.zip",   // ZIP del programa (Release de GitHub)
     tamanoDescarga: "63 MB",
-    tiempoEntrega: "en menos de 24 horas"   // Cuándo envías la llave
+    tiempoEntrega: "en menos de 24 horas",   // Cuándo envías la llave
+    claveFormulario: "bccdf343-2453-4ab8-a2e3-f76cd730509a",   // Access Key de Web3Forms: te llega un correo con los datos de cada descarga. Vacío = descarga directa sin formulario
   };
 </script>
 
@@ -235,6 +236,22 @@ header .boton { padding: 8px 16px; font-size: 14px; }
 .dato-copiable code.provisional { color: #fcd34d; font-style: italic; letter-spacing: 0; }
 .dato-copiable button { background: #fff; color: #163a5c; border: 0; border-radius: 8px; padding: 8px 12px; font: 600 14px var(--f-texto); cursor: pointer; }
 .copiado { color: #86efac; font-size: 14px; min-height: 1.2em; margin-top: 12px; }
+.form-descarga { display: grid; gap: 10px; }
+.form-descarga[hidden] { display: none; }
+.form-descarga label { display: grid; gap: 4px; font-size: 14px; color: var(--sobre-azul-suave); }
+.form-descarga label small { opacity: .8; }
+.form-descarga input[type="text"], .form-descarga input[type="email"], .form-descarga input[type="tel"] {
+  font: 400 16px var(--f-texto); padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25);
+  background: rgba(0,0,0,.25); color: #fff; width: 100%;
+}
+.form-descarga input::placeholder { color: rgba(255,255,255,.45); }
+.form-descarga .acepto { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.form-descarga .acepto input { margin-top: 3px; flex: none; }
+.form-descarga .acepto a { color: #86efac; }
+.form-descarga .trampa { position: absolute; left: -9999px; }
+.form-descarga .boton[disabled] { opacity: .6; cursor: wait; }
+.descarga-lista { color: #86efac; font-size: 15px; }
+.descarga-lista a { color: #fff; }
 
 /* Preguntas */
 .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; margin-top: 28px; }
@@ -412,7 +429,16 @@ footer .marca { color: var(--tinta); }
           <li>
             <h3>Descarga el programa</h3>
             <p>Descomprímelo y copia la carpeta <b>Programa</b> a <b>C:\SATDownload</b> (el archivo LEEME.txt te explica cada paso).</p>
-            <div class="dato-copiable"><a class="boton" id="descargar" href="#" download>Descargar SAT Download</a></div>
+            <form class="form-descarga" id="form-descarga" hidden novalidate>
+              <p>Déjame tus datos para mandarte el manual y ayudarte si algo no funciona:</p>
+              <label>Nombre<input type="text" name="nombre" autocomplete="name" required maxlength="80"></label>
+              <label>Correo<input type="email" name="correo" autocomplete="email" required maxlength="120"></label>
+              <label>WhatsApp <small>(opcional, para ayudarte a configurarlo)</small><input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="10 dígitos"></label>
+              <input class="trampa" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <label class="acepto"><input type="checkbox" name="acepto" required><span>Acepto el <a href="aviso-de-privacidad.html" target="_blank">aviso de privacidad</a> y que me contacten sobre SAT Download.</span></label>
+              <div><button type="submit" class="boton" id="enviar-descarga">Descargar SAT Download</button></div>
+            </form>
+            <div class="dato-copiable" id="caja-descargar"><a class="boton" id="descargar" href="#" download>Descargar SAT Download</a></div>
           </li>
           <li>
             <h3>Ábrelo y copia tu código</h3>
@@ -649,6 +675,51 @@ footer .marca { color: var(--tinta); }
   } else {
     descargar.removeAttribute('download');
     descargar.addEventListener('click', function (e) { e.preventDefault(); aviso.textContent = 'La descarga estará disponible muy pronto.'; });
+  }
+
+  // ── Formulario antes de descargar (los datos te llegan por correo vía Web3Forms) ──
+  var form = document.getElementById('form-descarga');
+  var cajaDescargar = document.getElementById('caja-descargar');
+  var yaRegistrado = false;
+  try { yaRegistrado = localStorage.getItem('satdownload-registro') === '1'; } catch (e) {}
+  function bajar() {
+    var a = document.createElement('a'); a.href = c.descarga; a.setAttribute('download', '');
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function mostrarListo() {
+    form.hidden = true; cajaDescargar.hidden = false;
+    var p = document.createElement('p'); p.className = 'descarga-lista';
+    p.textContent = '¡Gracias! Tu descarga ya empezó. Si no inicia, usa el botón.';
+    cajaDescargar.parentNode.insertBefore(p, cajaDescargar);
+  }
+  if (c.claveFormulario && c.descarga && !yaRegistrado) {
+    form.hidden = false; cajaDescargar.hidden = true;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      if (form.botcheck.checked) return;
+      var boton = document.getElementById('enviar-descarga');
+      boton.disabled = true; boton.textContent = 'Enviando…';
+      var datos = {
+        access_key: c.claveFormulario,
+        subject: 'Nueva descarga de SAT Download: ' + form.nombre.value.trim(),
+        from_name: 'Página SAT Download',
+        nombre: form.nombre.value.trim(),
+        email: form.correo.value.trim(),
+        whatsapp: form.whatsapp.value.trim() || '(no lo dio)',
+        acepto_aviso: 'Sí',
+        pagina: location.href,
+        fecha: new Date().toLocaleString('es-MX')
+      };
+      var terminar = function () {
+        try { localStorage.setItem('satdownload-registro', '1'); } catch (e) {}
+        mostrarListo(); bajar();
+      };
+      // Si el envío falla, no se bloquea la descarga.
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(datos)
+      }).then(terminar, terminar);
+    });
   }
   var aviso = document.getElementById('copiado');
   document.querySelectorAll('[data-copiar]').forEach(function (b) {
